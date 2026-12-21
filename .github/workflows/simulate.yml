@@ -24,5 +24,10 @@ jobs:
           diff -r scripts release/scripts
           diff -r styles release/styles
           cmp module.json release/module.json
-      - run: npm install --ignore-scripts --no-save --no-audit playwright-core@1.56.1
-      - run: node simulation/run.cjs
+      - run: npm install --ignore-scripts --no-save --no-audit playwright-core@latest
+      - run: node node_modules/playwright-core/cli.js install --with-deps firefox
+      - name: Firefox player and GM
+        run: node simulation/run.cjs firefox
+      - name: Chromium player and GM
+        if: always()
+        run: node simulation/run.cjs chromium

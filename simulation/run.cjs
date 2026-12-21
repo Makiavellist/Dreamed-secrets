@@ -1,6 +1,5 @@
-const {chromium}=require("playwright-core");
+const {chromium,firefox}=require("playwright-core");
 const assert=require("node:assert/strict");
-const fs=require("node:fs");
 const manifest=require("../release/module.json");
 const errors=[];
 async function run(browser){
@@ -55,6 +54,11 @@ async function run(browser){
   await p.selectOption("[name=spell0]","fireball");
   assert.ok(await p.locator("[name=spell1] option[value=fireball]").isDisabled());
   await p.click("[data-action=cancel]");
+  await p.click(".ds-open");
+  await p.waitForSelector(".ds-pick");
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("dialog",{state:"detached"});
+  assert.equal(await p.evaluate(()=>cycle().open),true);
   await p.click(".ds-open");
   await choose("fireball","shield");
   ok("GM rest prompts only owner, two divine books, level cap, filter, duplicate block, cancel/resume");
@@ -116,6 +120,10 @@ async function run(browser){
   ok("Feat removal and clean client error logs");
 }
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||"/usr/bin/google-chrome"});
+  const engine=process.argv[2] || "chromium";
+  assert.ok(["firefox","chromium"].includes(engine));
+  const browser=engine==="firefox" ? await firefox.launch() :
+    await chromium.launch({executablePath:process.env.CHROME_PATH||"/usr/bin/google-chrome"});
+  console.log("Testing",engine,browser.version(),"with Dreamed Secrets",manifest.version);
   try{await run(browser);}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
