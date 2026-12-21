@@ -2,11 +2,15 @@
 
 Foundry VTT 13.351 · Pathfinder 1e 11.x · English
 
-In **Setup → Add-on Modules → Install Module**, paste this manifest URL and click Install.
+## Install in Foundry
+
+In **Setup → Add-on Modules → Install Module**, paste the entire line below into **Manifest URL** and click **Install**.
 
 ```text
 https://github.com/Makiavellist/Dreamed-secrets/releases/latest/download/module.json
 ```
+
+> **“Unexpected token '<'” or “DOCTYPE” during installation?** GitHub’s `/blob/main/module.json` address opens an HTML page. Clear the Manifest URL field and paste the line above. You can also right-click [the direct manifest link](https://github.com/Makiavellist/Dreamed-secrets/releases/latest/download/module.json) and choose **Copy Link**.
 
 Enable **Dreamed Secrets** in Manage Modules. No additional modules are required. For manual installation, extract the release ZIP into `Data/modules/dreamed-secrets/` so that folder directly contains `module.json`.
 
