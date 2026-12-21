@@ -1,0 +1,27 @@
+name: Release module
+on:
+  push:
+    branches: [main]
+    paths: [module.json, .github/workflows/release.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test
+      - name: Publish Foundry assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag="v$(jq -r .version module.json)"
+          zip -qr module.zip module.json scripts styles README.md
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" module.json module.zip --target "$GITHUB_SHA" --title "Dreamed Secrets $tag" --generate-notes
+          fi

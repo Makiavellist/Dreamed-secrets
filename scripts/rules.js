@@ -28,8 +28,8 @@ export function books(actor) {
     if (!b || b.inUse === false || b.enabled === false) continue;
     const label = b.name || b.class || id;
     const tradition = [b.spellType,b.tradition,b.magicType,b.castingType,b.kind,b.type]
-      .find(x => /^(arcane|divine|psychic)$/i.test(x))?.toLowerCase();
-    if (tradition && tradition !== "divine") continue;
+      .find(x => /^(arcane|divine|psychic|alchemy)$/i.test(x))?.toLowerCase();
+    if ((tradition && tradition !== "divine") || b.psychic) continue;
     const descriptor = [b.class,label].join(" ");
     if (!tradition && /\b(wizard|witch|arcanist|sorcerer|bard|magus|summoner|skald|psychic|alchemist|investigator|bloodrager)\b/i.test(descriptor)) continue;
     let highest = 0;
