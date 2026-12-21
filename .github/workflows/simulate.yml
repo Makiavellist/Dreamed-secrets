@@ -1,0 +1,28 @@
+name: Simulate PF1 clients
+on:
+  push:
+    branches: [test/foundry-13-simulation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test
+      - name: Verify published package
+        run: |
+          set -eu
+          curl -fsSL --retry 3 https://github.com/Makiavellist/Dreamed-secrets/releases/download/v1.0.0/module.zip -o module.zip
+          echo "40d13bc40a86cf2c0c39738c7ee7459395ca8ece935c429bcc5794f881646648  module.zip" | sha256sum -c -
+          unzip -q module.zip -d release
+          diff -r scripts release/scripts
+          diff -r styles release/styles
+          cmp module.json release/module.json
+      - run: npm install --ignore-scripts --no-save --no-audit playwright-core@1.56.1
+      - run: node simulation/run.cjs
