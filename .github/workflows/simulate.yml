@@ -18,7 +18,11 @@ jobs:
       - name: Verify published package
         run: |
           set -eu
-          curl -fsSL --retry 3 https://github.com/Makiavellist/Dreamed-secrets/releases/download/v1.0.0/module.zip -o module.zip
+          url=$(jq -er .manifest module.json)
+          curl -fsSL --retry 3 "$url" -o installer.json
+          jq -e '.id == "dreamed-secrets" and .version == "1.0.0"' installer.json
+          cmp installer.json module.json
+          curl -fsSL --retry 3 "$(jq -er .download installer.json)" -o module.zip
           echo "40d13bc40a86cf2c0c39738c7ee7459395ca8ece935c429bcc5794f881646648  module.zip" | sha256sum -c -
           unzip -q module.zip -d release
           diff -r scripts release/scripts
